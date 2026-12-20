@@ -57,6 +57,22 @@ jobs:
           LEARNER_ID: ${{ secrets.LEARNER_ID }}
           WIZ_DIR: ${{ github.workspace }}/.wiz
 
+
+      - name: Debug GitHub OIDC Token
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken('sts.amazonaws.com');
+
+            const payload = JSON.parse(
+              Buffer.from(token.split('.')[1], 'base64url').toString()
+            );
+
+            console.log('Issuer:', payload.iss);
+            console.log('Audience:', payload.aud);
+            console.log('Subject:', payload.sub);
+
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v5
         with:
